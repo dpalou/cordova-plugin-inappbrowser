@@ -105,11 +105,11 @@ static UIBarButtonSystemItem CDVWKInAppBrowserCloseButtonSystemItem(void)
         // target=_self - Open in Cordova WebView
         if ([target isEqualToString:kInAppBrowserTargetSelf]) {
             [self openInCordovaWebView:absoluteUrl withOptions:options];
-            
+
             // target=_system - Open external
         } else if ([target isEqualToString:kInAppBrowserTargetSystem]) {
             [self openInSystem:absoluteUrl];
-            
+
             // target=_blank or anything else, open in in-app browser
         } else {
             // Only set the command callback id here
@@ -629,7 +629,7 @@ static UIBarButtonSystemItem CDVWKInAppBrowserCloseButtonSystemItem(void)
 
 #pragma mark WKScriptMessageHandler delegate
 - (void)userContentController:(nonnull WKUserContentController *)userContentController didReceiveScriptMessage:(nonnull WKScriptMessage *)message
-{    
+{
     CDVPluginResult *pluginResult = nil;
 
     if ([message.body isKindOfClass:[NSDictionary class]]) {
@@ -845,23 +845,23 @@ BOOL isExiting = NO;
 
     // We add our own constraints, they should not be determined from the frame.
     self.webView.translatesAutoresizingMaskIntoConstraints = NO;
-    
+
     self.toolbarBackground = [UIView new];
     // We add our own constraints, they should not be determined from the frame.
     self.toolbarBackground.translatesAutoresizingMaskIntoConstraints = NO;
-    
+
     // Get toolbar background color by options or set default which is white
     UIColor *toolbarBackgroundColor = _browserOptions.toolbarcolor ? [self colorFromHexString:_browserOptions.toolbarcolor] : UIColor.whiteColor;
-    
+
     // Make toolbar semi-transparent by options, default is YES
     if (_browserOptions.toolbartranslucent) {
         // On iOS 18 and older, use a semi-transparent color
         toolbarBackgroundColor = [toolbarBackgroundColor colorWithAlphaComponent:0.6];
     }
-    
+
     self.toolbarBackground.backgroundColor = toolbarBackgroundColor;
     [self.view addSubview:self.toolbarBackground];
-    
+
     // NOTE: Initializing UIToolbar with initWithFrame: instead of `new` prevents
     // constraint warnings on iOS 18 and older, which has no impact, since auto
     // layout is used.
@@ -882,25 +882,33 @@ BOOL isExiting = NO;
     // We add our own constraints, they should not be determined from the frame.
     self.toolbar.translatesAutoresizingMaskIntoConstraints = NO;
     [self.toolbarBackground addSubview:self.toolbar];
-    
+
     // Background view for address label
     self.addressBackgroundView = [UIView new];
-    self.addressBackgroundView.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.6];
+    if (_browserOptions.locationcolor != nil) {
+        self.addressBackgroundView.backgroundColor = [self colorFromHexString:_browserOptions.locationcolor];
+    } else {
+        self.addressBackgroundView.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.6];
+    }
     self.addressBackgroundView.layer.cornerRadius = 15.0;
     // We add our own constraints, they should not be determined from the frame.
     self.addressBackgroundView.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:self.addressBackgroundView];
-    
+
     self.addressLabel = [UILabel new];
     self.addressLabel.text = NSLocalizedString(@"Loading...", nil);
-    self.addressLabel.textColor = UIColor.blackColor;
+    if (_browserOptions.locationtextcolor != nil) {
+        self.addressLabel.textColor = [self colorFromHexString:_browserOptions.locationtextcolor];
+    } else {
+        self.addressLabel.textColor = UIColor.blackColor;
+    }
     self.addressLabel.textAlignment = NSTextAlignmentLeft;
     // Truncate at tail of line: "abcd..."
     self.addressLabel.lineBreakMode = NSLineBreakByTruncatingTail;
     // We add our own constraints, they should not be determined from the frame.
     self.addressLabel.translatesAutoresizingMaskIntoConstraints = NO;
     [self.addressBackgroundView addSubview:self.addressLabel];
-    
+
     self.spinner = [[UIActivityIndicatorView alloc] initWithFrame:CGRectZero];
     self.spinner.clearsContextBeforeDrawing = NO;
     self.spinner.clipsToBounds = NO;
@@ -1002,7 +1010,7 @@ BOOL isExiting = NO;
         // Right
         [self.toolbarBackground.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor]
     ]];
-    
+
     // Constrain Toolbar inside Toolbar background view with margin
     [NSLayoutConstraint activateConstraints:@[
         [self.toolbar.topAnchor constraintEqualToAnchor:self.toolbarBackground.layoutMarginsGuide.topAnchor],
@@ -1047,7 +1055,7 @@ BOOL isExiting = NO;
         // WebView bottom to bottom edge
         [self.webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor].active = YES;
     }
-    
+
     // Case 2: Toolbar visible, Address label not visible
     if (toolbarVisible && !addressLabelVisible) {
         // Toolbar is at top
@@ -1290,7 +1298,7 @@ decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler
     [self.spinner stopAnimating];
 
     BOOL isBeforeloadEnabled = self.navigationDelegate != nil && [self.navigationDelegate isBeforeloadEnabled];
-    
+
     // When using beforeload, navigations are intentionally cancelled and restarted.
     // This results in expected cancellation errors with code NSURLErrorCancelled or
     // WebKitErrorDomain code 102. Suppress these expected cancellation errors so
