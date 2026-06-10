@@ -20,11 +20,11 @@
 #
 -->
 <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
-           id="cordova-plugin-inappbrowser"
-      version="6.1.0-dev">
+           id="@moodlehq/cordova-plugin-inappbrowser"
+      version="6.1.0-moodle.1">
 
     <name>InAppBrowser</name>
-    <description>Cordova InAppBrowser Plugin</description>
+    <description>Moodle's fork of Cordova InAppBrowser Plugin</description>
     <license>Apache 2.0</license>
     <keywords>cordova,in,app,browser,inappbrowser</keywords>
     <repo>https://github.com/apache/cordova-plugin-inappbrowser</repo>
