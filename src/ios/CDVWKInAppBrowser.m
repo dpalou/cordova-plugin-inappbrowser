@@ -888,9 +888,9 @@ BOOL isExiting = NO;
     if (_browserOptions.locationcolor != nil) {
         self.addressBackgroundView.backgroundColor = [self colorFromHexString:_browserOptions.locationcolor];
     } else {
-        self.addressBackgroundView.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.6];
+        CGFloat alpha = _browserOptions.toolbartranslucent ? 0.6 : 1.0;
+        self.addressBackgroundView.backgroundColor = [UIColor colorWithWhite:1.0 alpha:alpha];
     }
-    self.addressBackgroundView.layer.cornerRadius = 15.0;
     // We add our own constraints, they should not be determined from the frame.
     self.addressBackgroundView.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:self.addressBackgroundView];
@@ -1019,12 +1019,12 @@ BOOL isExiting = NO;
         [self.toolbar.trailingAnchor constraintEqualToAnchor:self.toolbarBackground.layoutMarginsGuide.trailingAnchor]
     ]];
 
-    // Address background horizontal constraints with margin
+    // Address background horizontal constraints
     [NSLayoutConstraint activateConstraints:@[
-        // Left to safe area for proper layout on landscape
-        [self.addressBackgroundView.leadingAnchor constraintEqualToAnchor:self.view.layoutMarginsGuide.leadingAnchor],
-        // Right to safe area for proper layout on landscape
-        [self.addressBackgroundView.trailingAnchor constraintEqualToAnchor:self.view.layoutMarginsGuide.trailingAnchor]
+        // Left
+        [self.addressBackgroundView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        // Right
+        [self.addressBackgroundView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor]
     ]];
 
     // Constrain Address label inside Address background view with padding
@@ -1086,9 +1086,8 @@ BOOL isExiting = NO;
         [NSLayoutConstraint activateConstraints:@[
             // Webview top to safe area top, to respect statusbar area
             [self.webView.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
-            // Address background top to web view bottom with spacing
-            [self.addressBackgroundView.topAnchor constraintEqualToSystemSpacingBelowAnchor:self.webView.bottomAnchor
-                                                                                 multiplier:1.0],
+            // Address background top to web view bottom
+            [self.addressBackgroundView.topAnchor constraintEqualToAnchor:self.webView.bottomAnchor],
             // Address background bottom to safe area bottom
             [self.addressBackgroundView.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor]
         ]];
@@ -1103,9 +1102,8 @@ BOOL isExiting = NO;
                 [self.toolbarBackground.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
                 // Webview top to Toolbar background bottom
                 [self.webView.topAnchor constraintEqualToAnchor:self.toolbarBackground.bottomAnchor],
-                // Address background top to web view bottom with spacing
-                [self.addressBackgroundView.topAnchor constraintEqualToSystemSpacingBelowAnchor:self.webView.bottomAnchor
-                                                                                     multiplier:1.0],
+                // Address background top to web view bottom
+                [self.addressBackgroundView.topAnchor constraintEqualToAnchor:self.webView.bottomAnchor],
                 // Address background bottom to safe area bottom
                 [self.addressBackgroundView.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor]
             ]];
@@ -1115,11 +1113,10 @@ BOOL isExiting = NO;
             [NSLayoutConstraint activateConstraints:@[
                 // Webview top to safe area top, to respect statusbar area
                 [self.webView.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
-                // Address background top to web view bottom with spacing
-                [self.addressBackgroundView.topAnchor constraintEqualToSystemSpacingBelowAnchor:self.webView.bottomAnchor
-                                                                                     multiplier:1.0],
-                // Toolbar background top to address background bottom with spacing
-                [self.toolbarBackground.topAnchor constraintEqualToSystemSpacingBelowAnchor:self.addressBackgroundView.bottomAnchor multiplier:1.0],
+                // Address background top to web view bottom
+                [self.addressBackgroundView.topAnchor constraintEqualToAnchor:self.webView.bottomAnchor],
+                // Toolbar background top to address background bottom
+                [self.toolbarBackground.topAnchor constraintEqualToAnchor:self.addressBackgroundView.bottomAnchor],
                 // Toolbar background bottom to bottom edge
                 [self.toolbarBackground.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
             ]];
